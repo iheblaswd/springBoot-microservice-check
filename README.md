@@ -1,11 +1,28 @@
 # Spring Boot Skills
 
 Claude skills that make AI code review of **Java / Spring Boot microservices**
-follow senior-level conventions.
+consistent, severity-ranked, and accountable.
 
 ## spring-boot-microservice-review
 
-Install it, and every code review Claude does in your project checks:
+A strong model already knows Spring Boot. What it doesn't give you is the
+**same review every time**: run it twice and you get two different structures,
+two different severity framings, different corners covered. This skill fixes
+the review contract:
+
+- Every finding is graded **BLOCKER / MAJOR / MINOR**, with the file/line,
+  the production consequence, and a concrete fix — never a style nitpick.
+- The review **states what was checked and found clean**, so "no findings"
+  means "verified", not "didn't look".
+- Anything the reviewer can't verify from the code in front of it is asked
+  as a question, not asserted as a finding.
+- One opinionated checklist (~35 checks) enforced identically across your
+  whole team, every PR, and every model version — including the subtle traps:
+  `readOnly` transactions that silently drop writes, proxy-bypassed
+  `REQUIRES_NEW`/`@Async`, `IDENTITY` defeating JDBC batching, pool-size math
+  across replicas, shutdown-grace arithmetic.
+
+Areas covered:
 
 | Area | What it catches |
 |---|---|
@@ -16,22 +33,19 @@ Install it, and every code review Claude does in your project checks:
 | Observability | Wide-open actuator, liveness/readiness mistakes, secrets in logs, missing central error handling |
 | Container & config | Root containers, unlayered images, JVM memory vs pod limits, secrets in the repo, ddl-auto in prod |
 
-Findings come ranked **BLOCKER / MAJOR / MINOR**, each with the file/line, the
-production consequence, and a concrete fix — no style nitpicks.
-
 ## Install
 
 **Claude Code / Claude desktop:**
 
 ```
-/plugin marketplace add YOURUSER/springBoot-microservice-check
+/plugin marketplace add iheblswd/springBoot-microservice-check
 /plugin install spring-boot-review@spring-boot-skills
 ```
 
 **Skills CLI:**
 
 ```
-npx skills add YOURUSER/springBoot-microservice-check
+npx skills add iheblswd/springBoot-microservice-check
 ```
 
 Then just ask Claude to review your code:
