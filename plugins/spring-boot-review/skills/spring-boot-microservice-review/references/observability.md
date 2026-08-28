@@ -62,3 +62,12 @@ A `@RestControllerAdvice` maps exceptions to problem-detail responses
 try/catch that returns hand-built error bodies, catch blocks that log and
 return null, and stack traces serialized into HTTP responses (information
 disclosure).
+
+### O8. Probe tuning vs JVM startup time (MAJOR)
+A Spring Boot + JPA service routinely takes 20-60s to boot. A liveness probe
+with a small initialDelay and failureThreshold (e.g. delay 5s, threshold 1)
+kills the pod before startup completes — a CrashLoopBackOff that looks like
+an application bug and can take a whole rollout down. Use a startupProbe to
+cover boot, keep liveness thresholds forgiving (failureThreshold >= 3), and
+check the actual numbers against the service's real startup time; the probe
+endpoint being correct (O2) does not make the timing correct.

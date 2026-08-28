@@ -64,3 +64,16 @@ if migrations are not visible in the diff.
 Entities updated by concurrent users/processes (balances, stock, seats)
 without `@Version` silently lose updates. Ask whether last-write-wins is
 acceptable; if not, add `@Version`.
+
+### P9. GenerationType.IDENTITY silently disables JDBC batching (MAJOR)
+Hibernate must execute each INSERT immediately to obtain an IDENTITY id, so
+`hibernate.jdbc.batch_size` is ignored for those entities: `saveAll` on an
+IDENTITY entity degrades to row-by-row inserts while the config claims
+batching. The config and the code each look correct alone — the bug is the
+combination. For bulk-insert workloads use SEQUENCE with a pooled optimizer:
+```java
+@Id
+@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "invoice_seq")
+@SequenceGenerator(name = "invoice_seq", allocationSize = 50)
+private Long id;
+```

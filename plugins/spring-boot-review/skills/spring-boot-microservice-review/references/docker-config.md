@@ -81,6 +81,19 @@ And the JVM must run as PID 1 or under an init that forwards SIGTERM — flag
 `FROM eclipse-temurin:latest` makes builds unreproducible. Pin at least
 minor version; digest-pin for regulated environments.
 
-### C8. Connection pool sized deliberately (advisory)
-Default Hikari max=10 per pod. Ask whether pool size x replica count fits the
-database's max_connections; flag hand-raised pools (50+) without evidence.
+### C8. Connection pool math across replicas (MAJOR when it overflows)
+The number that matters is `maximum-pool-size x replica count (+ every other
+service sharing the database)` vs the database's `max_connections`
+(Postgres default: 100). A pool of 40 on 6 replicas is 240 connections —
+fine per pod, connection-refused storms at deploy or scale-up. Do the
+multiplication whenever both the pool size and the replica count are visible
+in the diff; flag hand-raised pools (40+) without evidence of DB capacity.
+
+### C9. Shutdown math: grace period vs drain time (MAJOR)
+Graceful shutdown only works if the numbers line up:
+`terminationGracePeriodSeconds` (k8s, default 30) must exceed
+`spring.lifecycle.timeout-per-shutdown-phase` plus any preStop sleep.
+A 10s grace period with a 30s shutdown phase means the kubelet SIGKILLs the
+JVM mid-drain — graceful shutdown is configured everywhere and never
+actually happens. Check the arithmetic whenever both values are visible;
+having the settings present is not the same as having them consistent.

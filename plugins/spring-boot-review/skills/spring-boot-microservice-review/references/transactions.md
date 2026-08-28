@@ -68,3 +68,30 @@ Catching an exception from a repository call and continuing leaves the
 transaction marked rollback-only; the eventual commit throws
 `UnexpectedRollbackException` far from the real cause. Either let it
 propagate or run the risky part in `REQUIRES_NEW`.
+
+### T7. readOnly = true on a method that writes (BLOCKER)
+`@Transactional(readOnly = true)` sets Hibernate's flush mode to MANUAL:
+dirty-checked modifications inside the method are silently never flushed —
+no exception, no UPDATE statement, the method "succeeds" and the data never
+changes. Found weeks later as "the job ran but nothing happened". Check
+every readOnly method for entity setters or save calls.
+
+Bad:
+```java
+@Transactional(readOnly = true)
+public void markReportsSent(String month) {
+    invoiceRepo.findByMonth(month).forEach(i -> i.setReportSent(true)); // no UPDATE ever emitted
+}
+```
+
+### T8. Proxy-bypassed REQUIRES_NEW and @Async (MAJOR, BLOCKER for audit trails)
+The T2 mechanism applies to more than plain @Transactional: propagation
+attributes and @Async only take effect through the Spring proxy.
+- `this.recordAudit(...)` where recordAudit is `REQUIRES_NEW` silently joins
+  the caller's transaction — audit rows vanish when the outer transaction
+  rolls back, which is exactly when you need them.
+- `this.refreshStats(...)` where refreshStats is `@Async` runs synchronously
+  on the caller's thread — and inside the caller's transaction, holding its
+  connection for the duration of the "background" work.
+Also verify `@EnableAsync` exists somewhere when @Async is used at all;
+without it the annotation is decoration.
