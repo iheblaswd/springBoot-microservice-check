@@ -38,14 +38,14 @@ Areas covered:
 **Claude Code / Claude desktop:**
 
 ```
-/plugin marketplace add iheblswd/springBoot-microservice-check
+/plugin marketplace add iheblaswd/springBoot-microservice-check
 /plugin install spring-boot-review@spring-boot-skills
 ```
 
 **Skills CLI:**
 
 ```
-npx skills add iheblswd/springBoot-microservice-check
+npx skills add iheblaswd/springBoot-microservice-check
 ```
 
 Then just ask Claude to review your code:
