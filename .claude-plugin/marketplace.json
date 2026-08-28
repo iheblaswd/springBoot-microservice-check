@@ -1,0 +1,14 @@
+{
+  "name": "spring-boot-skills",
+  "owner": {
+    "name": "Iheb",
+    "email": "iheblswd@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "spring-boot-review",
+      "source": "./plugins/spring-boot-review",
+      "description": "Senior-level Spring Boot code review: layering, DTO/entity hygiene, transactions, N+1 queries, observability, Docker/config best practices."
+    }
+  ]
+}

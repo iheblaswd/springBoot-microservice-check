@@ -1,0 +1,5 @@
+{
+  "name": "spring-boot-review",
+  "description": "Makes every code review Claude does on a Java Spring Boot service follow senior-level conventions: architecture layering, DTO vs entity boundaries, transaction correctness, persistence/N+1 issues, production observability, and container/config hygiene.",
+  "version": "1.0.0"
+}
