@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "spring-boot-review",
-      "source": "./plugins/spring-boot-review",
+      "source": "./",
       "description": "Senior-level Spring Boot code review: layering, DTO/entity hygiene, transactions, N+1 queries, observability, Docker/config best practices."
     }
   ]
