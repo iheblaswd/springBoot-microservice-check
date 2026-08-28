@@ -69,11 +69,10 @@ Then just ask Claude to review your code:
 ## Structure
 
 ```
-.claude-plugin/marketplace.json        marketplace manifest
-plugins/spring-boot-review/            the plugin
-  skills/spring-boot-microservice-review/
-    SKILL.md                           review method + output contract
-    references/                        per-area checklists with bad/good code
+.claude-plugin/                        marketplace + plugin manifests
+skills/spring-boot-microservice-review/
+  SKILL.md                             review method + output contract
+  references/                          per-area checklists with bad/good code
 ```
 
 ## Contributing
